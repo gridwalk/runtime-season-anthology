@@ -11,6 +11,8 @@ essay_url: ""
 order: 33
 submitted: "10/2/2026 10:37:05"
 ---
+Warning: this video has flashing lights.
+
 Sky Burial is a life and death cycle that mirrors the way we (human beings, snails, cyanobacteria, otters, phytoplankton &c.) gradually make meaning of reality, filtered by our senses. Beings trying to get something resembling a grip on the world around them and inside them; the ways in which meaning is made as a gradual, but initially chaotic, process from looking at the tiny corner of the totality of reality that we each -- all living things -- get to occupy for a little lifetime; how a sense of understanding is continuously formed and reformed over time, as we attempt to filter and organise our sensory impressions.
 
 ## About the Artist
