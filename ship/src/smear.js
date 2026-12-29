@@ -58,6 +58,8 @@ let _state;
  * - `rects`: the number of rectangles, up to 16.
  * - `size` (0 to 1): the largest rectangle, as a share of the area.
  * - `seed`: change it to move the rectangles.
+ * - `rest` (true or false, not a uniform): with true, the pass does not draw,
+ *   and the image goes on as it is.
  * - `faces` (0 or 1): with 1, the smear works on faces of the cargo and not on
  *   the rectangles. The faces are the pixels where the green channel of
  *   `marks`, the scene pass's output, is above 1 (see zone.js).
@@ -67,6 +69,7 @@ let _state;
  */
 export function createSmearParams() {
   return {
+    rest: false,
     strength: uniform(0),
     pulse: uniform(0),
     direction: uniform(new Vector2(1, 0)),
@@ -93,10 +96,18 @@ class SmearNode extends TempNode {
     this._oldNode = texture(this._oldRT.texture);
     this._texel = uniform(new Vector2(1, 1));
     this._material = null;
+    this._awake = false; // whether the pass drew on the last frame
     this.updateBeforeType = NodeUpdateType.FRAME;
   }
 
   updateBefore({ renderer }) {
+    const { strength, rest } = this.params;
+    if (rest) {
+      this._outNode.value = this.textureNode.value;
+      this._awake = false;
+      return;
+    }
+
     _state = RendererUtils.resetRendererState(renderer, _state);
 
     const type = this.textureNode.value.type;
@@ -107,6 +118,21 @@ class SmearNode extends TempNode {
     this._oldRT.setSize(_size.x, _size.y);
     this._texel.value.set(1 / _size.x, 1 / _size.y);
 
+    // After a rest, the last frame is long gone. A copy of this one, drawn
+    // without the smear, stands in for it.
+    if (!this._awake) {
+      const value = strength.value;
+      strength.value = 0;
+      this._draw(renderer);
+      strength.value = value;
+      this._awake = true;
+    }
+    this._draw(renderer);
+
+    RendererUtils.restoreRendererState(renderer, _state);
+  }
+
+  _draw(renderer) {
     this._outNode.value = this._outRT.texture;
     this._oldNode.value = this._oldRT.texture;
 
@@ -116,8 +142,6 @@ class SmearNode extends TempNode {
 
     // This frame's output is the next frame's "last frame".
     [this._oldRT, this._outRT] = [this._outRT, this._oldRT];
-
-    RendererUtils.restoreRendererState(renderer, _state);
   }
 
   setup(builder) {

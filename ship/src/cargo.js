@@ -1699,10 +1699,19 @@ export function createCargo(material, seed = defaultSeed(), groups = defaultGrou
   for (const [from, to] of windowRanges) vertexWindow.fill(1, from, to);
   geometry.setAttribute('window', new THREE.Float32BufferAttribute(vertexWindow, 1));
 
+  // The same shape without the windows, for the tiles (see panels.js). About
+  // nine in ten triangles of the cargo are windows.
+  const walls = [];
+  for (let n = 0; n < target.indices.length; n += 3) {
+    if (vertexWindow[target.indices[n]]) continue;
+    walls.push(target.indices[n], target.indices[n + 1], target.indices[n + 2]);
+  }
+
   const mesh = new THREE.Mesh(geometry, material);
   mesh.userData.seed = seed;
   mesh.userData.moduleCount = modules.length;
   mesh.userData.moduleRanges = ranges;
+  mesh.userData.walls = new THREE.Uint32BufferAttribute(walls, 1);
   mesh.userData.moduleBaseY = Float32Array.from(baseHeights);
   mesh.userData.adjacency = adjacency;
   mesh.userData.crawlable = Uint8Array.from(modules, (m) =>

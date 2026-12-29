@@ -59,12 +59,14 @@ export function createPanels({ buildPipeline, pixelRatio, bounds }) {
   // The clip edge from the framing page, in viewport pixels: each tile is
   // hidden left of it. Null shows the tiles whole (see clip()).
   let clipEdge = null;
+  let turn = 0; // the tile that draws on this frame (see render())
 
   // Clips one tile's canvas at clipEdge. A tile that is fully clipped is not
   // drawn at all.
   const applyClip = (panel) => {
     const canvas = panel.renderer.domElement;
     const rect = panel.rect;
+    if (panel.clipped) panel.due = true;
     if (clipEdge === null || !rect) {
       canvas.style.clipPath = '';
       panel.clipped = false;
@@ -121,6 +123,8 @@ export function createPanels({ buildPipeline, pixelRatio, bounds }) {
         target: new Vector2(),
         hover,
         shown: false,
+        clipped: false,
+        due: true, // draws on the next frame, without a wait for its turn
       });
     }
   }
@@ -171,6 +175,7 @@ export function createPanels({ buildPipeline, pixelRatio, bounds }) {
         panel.renderer.setSize(rect.width, rect.height);
         frame(panel, rect.width, rect.height);
         panel.shown = true;
+        panel.due = true;
         panel.rect = rect;
         applyClip(panel);
       });
@@ -227,16 +232,33 @@ export function createPanels({ buildPipeline, pixelRatio, bounds }) {
       for (const panel of panels) panel.centre.value.lerp(panel.target, k);
     },
 
-    // The panels draw without the cargo's windows. The flag is shared with the
-    // main view, so it is set for these renders only and cleared after.
-    render() {
+    /**
+     * Draws the panels. They are small and change little, so they take turns,
+     * one on each frame. A panel under the pointer, or one that is new on the
+     * screen, does not wait for its turn.
+     *
+     * The panels draw without the cargo's windows: the cargo has its shape
+     * without them (`walls`, see createCargo), so they cost nothing here, and
+     * the flag hides those of the towers. Both are shared with the main view,
+     * so they are set for these renders only and put back after.
+     */
+    render(cargo) {
+      if (!panels.length) return;
+      turn = (turn + 1) % panels.length;
+      const { geometry, userData } = cargo;
+      const whole = geometry.index;
+      geometry.setIndex(userData.walls);
       hideWindows.value = 1;
-      for (const panel of panels) {
-        if (!panel.shown || panel.clipped) continue;
+      panels.forEach((panel, n) => {
+        if (!panel.shown || panel.clipped) return;
+        const moves = panel.hover.value > 0.5 || panel.centre.value.distanceTo(panel.target) > 0.001;
+        if (n !== turn && !moves && !panel.due) return;
+        panel.due = false;
         panel.setFocus(panel.focus);
         panel.pipeline.render();
-      }
+      });
       hideWindows.value = 0;
+      geometry.setIndex(whole);
     },
 
     dispose() {

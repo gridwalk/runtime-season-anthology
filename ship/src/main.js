@@ -359,7 +359,13 @@ function buildPipeline(target, viewCamera, { sea = true, depthThreshold, backdro
   // The smear and the dither need display values, so apply the colour
   // transform first and tell the pipeline not to apply it again.
   result.outputColorTransform = false;
-  let out = renderOutput(frame);
+  // The main view has always had linear values here, because its smear pass
+  // has no output colour space, and its look was set by eye with them. They
+  // are set outright, so the look stays the same while that pass rests (see
+  // smear.js). With display values, the dither would draw denser lines.
+  let out = smearParams
+    ? renderOutput(frame, THREE.NoToneMapping, THREE.LinearSRGBColorSpace)
+    : renderOutput(frame);
   // The smear goes before the dither, so the smeared image gets the dither
   // too.
   if (smearParams) out = smear(out, smearParams, scenePass.getTextureNode('output'));
@@ -1369,6 +1375,9 @@ function updateSmear(time, delta) {
   const k = 1 - Math.exp(-SMEAR_EASE * delta);
   SMEAR.strength.value += (target - SMEAR.strength.value) * k;
   if (SMEAR.strength.value < 0.01 && target === 0) SMEAR.strength.value = 0;
+  // With no tile under the pointer and no smear left, its pass rests. Under
+  // the loading screen it draws, so its shader is ready for the first hover.
+  SMEAR.rest = warm.done && !tile && SMEAR.strength.value === 0;
   // Steps at an even rhythm: the strength fills a counter on each frame, and
   // the smear steps each time the counter passes 1. Random steps came in
   // bursts and pauses at low strength, which looked like a stutter.
@@ -1550,7 +1559,7 @@ renderer.setAnimationLoop(() => {
   setFocus(camera.position.distanceTo(controls.target));
   pipeline.render();
   panels.update(delta);
-  panels.render();
+  panels.render(ship.userData.cargo);
 });
 
 // HMR: tear down the old scene so edits don't stack renderers/listeners.
