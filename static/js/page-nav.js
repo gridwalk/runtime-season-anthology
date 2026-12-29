@@ -478,8 +478,27 @@
     player.contentWindow.postMessage(message, origin);
   }
 
-  function videoFrame(src) {
+  // Inside a page, a phone or a tablet shows only the first page of a PDF, or
+  // nothing. So there, a PDF is its picture, and a tap opens it.
+  var touch = window.matchMedia('(pointer: coarse)');
+  function paper(src, article) {
+    var icon = list.querySelector('.toc-link[href$="/' + article.dataset.slug + '/"] .toc-thumb');
+    var link = document.createElement('a');
+    link.className = 'artwork-page-link';
+    link.href = src.split('#')[0];
+    link.target = '_blank';
+    link.rel = 'noopener';
+    var picture = document.createElement('img');
+    picture.className = 'artwork-page';
+    picture.src = icon.src.replace('poster-thumb', 'poster');
+    picture.alt = 'Open the essay';
+    link.appendChild(picture);
+    return link;
+  }
+
+  function videoFrame(src, article) {
     var element;
+    if (touch.matches && /\.pdf$/.test(new URL(src).pathname)) return paper(src, article);
     // A video file plays in the browser's own player.
     if (/\.mp4$/.test(new URL(src).pathname)) {
       element = document.createElement('video');
@@ -514,7 +533,7 @@
     if (link) link.href = button.dataset.href;
     // Before the media is in, showMedia takes the new video by itself.
     var old = media.querySelector('iframe, video');
-    if (old) old.replaceWith(videoFrame(button.dataset.video));
+    if (old) old.replaceWith(videoFrame(button.dataset.video, article));
   });
 
   function showMedia(article, delay) {
@@ -531,7 +550,7 @@
       var video = article.dataset.video;
       var element;
       if (video) {
-        element = videoFrame(video);
+        element = videoFrame(video, article);
       } else {
         element = work.content.cloneNode(true);
       }
