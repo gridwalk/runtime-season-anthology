@@ -6,6 +6,8 @@ medium: ""
 year: ""
 video_url: "https://caldo-worldwide.com/cdn/shop/videos/c/vp/6532743958ef416d8542687a73ae9cf6/6532743958ef416d8542687a73ae9cf6.HD-1080p-7.2Mbps-30401596.mp4#t=3"
 work_url: "https://caldo-worldwide.com/pages/will-freudenheim-schema-sub"
+thumb: { src: "https://caldo-worldwide.com/cdn/shop/files/preview_images/e6223593f95d4901887134f9c9e4dd0b.thumbnail.0000000000_64x.jpg?v=1701335922", width: 57, height: 32 }
+preview: "https://caldo-worldwide.com/cdn/shop/files/preview_images/e6223593f95d4901887134f9c9e4dd0b.thumbnail.0000000000_480x.jpg?v=1701335922"
 featured_image: ""
 essay_url: ""
 order: 36

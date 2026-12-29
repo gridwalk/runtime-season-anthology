@@ -178,6 +178,8 @@ function loadArtist(slug, mdPath) {
   // The listing icon comes from a fixed file name, so it needs no
   // front-matter field. scripts/make-thumbs.js makes it from poster.jpg.
   // The template needs its size for the width and height attributes.
+  // A picture that stays on another site comes from the front matter: thumb
+  // and preview.
   const thumbPath = path.join(folder, 'images', 'poster-thumb.jpg');
   const thumbSize = fs.existsSync(thumbPath) ? jpegSize(thumbPath) : null;
 
@@ -188,12 +190,12 @@ function loadArtist(slug, mdPath) {
     folder,
     thumb: thumbSize
       ? { src: `/artists/${slug}/images/poster-thumb.jpg`, ...thumbSize }
-      : null,
+      : frontmatter.thumb || null,
     // The larger picture over a hovered cluster of the ship (see
     // ship-thumb.js). scripts/make-thumbs.js makes it too.
     preview: fs.existsSync(path.join(folder, 'images', 'poster-preview.jpg'))
       ? `/artists/${slug}/images/poster-preview.jpg`
-      : null,
+      : frontmatter.preview || null,
     videos: loadVideos(frontmatter),
     link: loadLink(frontmatter),
     work: frontmatter.video_url ? null : loadWork(slug),
