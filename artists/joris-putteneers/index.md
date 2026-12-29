@@ -19,4 +19,4 @@ Resources extracted through asteroid mining are used to 3D print new components 
 
 ## About the Artist
 
-Joris putteneers is an architect and researcher, interested in speculating the anthroposcene through means of software, hardware and media technologies. His work has been exhibited at MomA New York, Londen design festival, Venice Biennale and multiple film festivals. He has been actively practicing as an architect and software engineer since 2017 where he develops solutions in building design, robotics, application development and embedded system engineering.
+Joris putteneers is an architect and researcher, interested in speculating the anthropocene through means of software, hardware and media technologies. His work has been exhibited at MomA New York, Londen design festival, Venice Biennale and multiple film festivals. He has been actively practicing as an architect and software engineer since 2017 where he develops solutions in building design, robotics, application development and embedded system engineering.

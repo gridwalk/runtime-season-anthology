@@ -20,7 +20,7 @@ A single question drives the Distributed Mind Test; how do we share space with e
 
 ## About the Artist
 
-Sahej Rahal (born 1988, Mumbai, India) is an artist and assistant professor of Design Media Arts at, UCLA.
+Sahej Rahal (born 1988, Mumbai, India) is an artist and assistant professor of Design Media Arts at UCLA.
 
 Rahal is primarily a storyteller. He creates counter-mythologies that interrogate narrations of the present. This myth world takes the shape of sculptures, performances, films, paintings, installations, video games, and AI simulation programs. Drawing upon folklore, prophecies, archaeological conspiracies, hidden histories, and occult manuscripts, he renders scenarios where the fictive and the real begin to converse, at the borderlines of myth and memory.
 Rahal’s art practice has been featured in international exhibitions, including Sonsbeek 2026, Munch Triennial 2025, the 2024 Biennial of Moving Images at Centre d'Art Contemporain in Geneva, The Nairobi Contemporary Art Institute, Manifesta14, the Gwangju Biennale, the Liverpool Biennial, the Kochi Biennale, the Vancouver Biennale, Transmediale, MACRO Museum Rome, Kadist SF, ACCA Melbourne, CCA Glasgow and the CSMVS Museum in Mumbai, and most recently an institutional solo at the Galerie Rudolfinum titled ‘Beyond the City of Time’.

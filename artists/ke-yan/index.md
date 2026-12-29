@@ -19,4 +19,4 @@ The core artistic narrative explores themes of fallen monumental structures, bio
 
 Ke Yan is a Los Angeles-based 3D character and creature freelance artist. Specializing in dark fantasy, biopunk aesthetics, and intricate anatomical sculpting, his work merges classical artistic sensibilities with cutting-edge real-time technologies.
 
-Ke utilizes an end-to-end digital pipeline incorporating ZBrush, Maya and Unreal Engine to construct atmospheric, narrative-driven assets and speculative worlds. His creative vision focuses on the interplay between organic decay, dark fantacy forms, and surreal horror, aiming to push the visual and emotional boundaries of modern digital storytelling across games, music visuals, and interactive media.
+Ke utilizes an end-to-end digital pipeline incorporating ZBrush, Maya and Unreal Engine to construct atmospheric, narrative-driven assets and speculative worlds. His creative vision focuses on the interplay between organic decay, dark fantasy forms, and surreal horror, aiming to push the visual and emotional boundaries of modern digital storytelling across games, music visuals, and interactive media.

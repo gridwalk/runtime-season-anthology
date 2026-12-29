@@ -1,6 +1,6 @@
 ---
 name: "011668"
-work_title: "History of the Earth from the Perspective of the DInosaurs"
+work_title: "History of the Earth from the Perspective of the Dinosaurs"
 country: ""
 medium: ""
 year: ""
@@ -11,7 +11,7 @@ essay_url: ""
 order: 31
 submitted: "8/17/2026 15:29:04"
 ---
-First International Church of Toyota (FICT) is a psuedo-religious movement that explores the spiritual, cultural, and mythological power of petroleum-dependent life. 
+First International Church of Toyota (FICT) is a pseudo-religious movement that explores the spiritual, cultural, and mythological power of petroleum-dependent life. 
 
 Through performances, exhibitions, music, publications, clothing, ceremonies, and participatory events, First International Church of Toyota reveals an alternative mythology around the automobile and the systems that surround it. 
 
