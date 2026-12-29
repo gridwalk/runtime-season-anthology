@@ -1,6 +1,6 @@
 ---
 name: "Ke Yan"
-work_title: "Concept & Creature Artist / 3D Generalist"
+work_title: "The Godforsaken Acre"
 country: ""
 medium: ""
 year: ""
