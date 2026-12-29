@@ -22,6 +22,12 @@ import {
   vec4,
 } from 'three/tsl';
 
+// How much of the small words on the water is ink, before the fog. It is never
+// all of it, so that they always have the dots of the dither.
+const wordsInk = float(1.13);
+/** Marks the small words in the sea's picture (see water.js). */
+export const WORDS = 8;
+
 /**
  * Screen-space edge detection over a scene pass's depth and view-normal buffers.
  *
@@ -173,7 +179,13 @@ export function createOutline(scenePass, options = {}) {
       const waterInFront = step(waterDepth, rawDepthAt(uv()));
       const aboveWater = step(nearestShipDepth, waterDepth);
 
-      let fill = waterPass.rgb.mul(waterInFront).mul(fogAt(waterDepth));
+      // Blue over WORDS is a small word on the water (see water.js). The words
+      // get their own colour after the dither, so they leave the frame here
+      // (see stamp() in dither.js). compose() stores them as `this.words`.
+      const sea = waterPass.rgb;
+      const isWord = step(float(WORDS - 0.5), sea.b);
+      this.words = clamp(sea.b.sub(WORDS).mul(fogAt(waterDepth)).mul(wordsInk), 0, 1).mul(isWord).mul(waterInFront);
+      let fill = mix(sea, sea.rrr, isWord).mul(waterInFront).mul(fogAt(waterDepth));
       // Painted marks, such as the keel triangle (see buildKeelMark in
       // ship.js), are in the blue channel. They fill in the line colour, with
       // the same fog as the ship, wherever the water is not in front.

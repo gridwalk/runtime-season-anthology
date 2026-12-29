@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BEAM, createShip, LOA } from './ship.js';
 import { createOutline } from './outline.js';
 import { createWater } from './water.js';
+import { createLines } from './lines.js';
 import { createCrawl } from './crawl.js';
 import { createFill } from './fill.js';
 import { createModuleView } from './modules.js';
@@ -20,7 +21,7 @@ import { screenBox } from './screen-box.js';
 import { zone } from './zone.js';
 import { createPanels, fitView, VIEWS } from './panels.js';
 import { createFlight, easeInOutCubic, easeInOutSine } from './flight.js';
-import { createDitherParams, dither } from './dither.js';
+import { createDitherParams, dither, stamp } from './dither.js';
 import { createSmearParams, smear } from './smear.js';
 
 // Every stroke in the frame -- hull, cargo, water grid, above and below the
@@ -35,6 +36,10 @@ const HIGHLIGHT_COLOR = 0xf15a30;
 // The rectangle and centre guide line behind the ship in the panel views. The
 // anthology listing's sea green, the colour of the frames the panels sit in.
 const GUIDE_COLOR = 0x00b49b;
+
+// The small words in the lines (see lines.js) are in the exact sea green of the
+// page, as a display value.
+const smallInk = uniform(new THREE.Vector3(0, 180 / 255, 155 / 255));
 
 // Full display resolution. Antialiasing stays off and the canvas keeps
 // image-rendering: pixelated, so edges are hard rather than smoothed -- though
@@ -197,14 +202,26 @@ const START_VIEW = new THREE.Spherical().setFromVector3(
 
 // A solid surface, not just lines: the compositor occludes by depth, so the
 // water needs to write depth everywhere, not only where a line happens to fall.
+const CELL = 2.5; // one cell of the water's grid per 50 m
+// The preface in the lines of the water's grid (see lines.js).
+const lines = createLines();
+// In a small frame, as on a phone, the words are made of the smallest dots.
+const wordDot = uniform(1);
+let smallFrame = false;
+function fitWords() {
+  smallFrame = lines.fit(window.innerHeight);
+  wordDot.value = smallFrame ? 1 : TUNE.dither.dot * PIXEL_SCALE;
+}
+fitWords();
 const water = createWater({
+  text: lines,
   // Big enough that the plane's own square edge stays outside the fade
   // circle in every view, so only the circle shows. On the artwork view the
   // camera is far out and the fade moves out with it (see fadeShift), so the
   // circle reaches about 170 units from the camera.
   size: LOA * 30,
   segments: 300, // about 2 units per segment
-  cell: 2.5, // one cell per 50 m
+  cell: CELL,
   // A narrow fade: the grid holds full strength out to fadeNear, then falls
   // off over a short band to nothing at fadeFar. Wide enough to soften the
   // edge, not so wide that the grid reads as fading across the whole view.
@@ -348,6 +365,7 @@ function buildPipeline(target, viewCamera, { sea = true, depthThreshold, backdro
   if (smearParams) out = smear(out, smearParams, scenePass.getTextureNode('output'));
   // The tile backdrop lines are dotted already, so they skip the dither.
   if (DITHER) out = dither(out, DITHER, outline.undithered);
+  if (DITHER && sea) out = stamp(out, outline.words, smallInk, { dot: wordDot });
   result.outputNode = out;
   return { pipeline: result, outline, setFocus };
 }
@@ -396,6 +414,12 @@ function onMessage(event) {
     warm.begun = true;
     return;
   }
+  // { type: 'ship:preface', blocks } puts the preface on the water: its title,
+  // the name, and its paragraphs (see lines.js).
+  if (event.data?.type === 'ship:preface') {
+    lines.set(event.data.blocks ?? []);
+    return;
+  }
   if (event.data?.type === 'ship:explode') {
     setExplode(Boolean(event.data.on));
     return;
@@ -434,7 +458,7 @@ function onMessage(event) {
   // { type: 'ship:stub', group } raises the short line under that chunk's
   // thumbnail. group: null takes it down (see updateStub).
   if (event.data?.type === 'ship:stub') {
-    stubGroup = Number.isInteger(event.data.group) ? event.data.group : null;
+    stubGroup = Number.isInteger(event.data.group) && event.data.group !== PREFACE ? event.data.group : null;
     return;
   }
   // { type: 'ship:marker', box, held } is the place of the open thumbnail
@@ -492,6 +516,7 @@ function onMessage(event) {
 // light fans out from it (see startFan). A name hover has no origin, so the
 // light fans out from the chunk's centre.
 function setGroup(group, origin = null) {
+  lines.light(group === PREFACE);
   const { cargo } = ship.userData;
   const next = Number.isInteger(group) && group >= 0 && group < cargo.userData.groupCount ? group : null;
   let litAt = null;
@@ -613,6 +638,28 @@ function rippleAt(x, y) {
   raycaster.setFromCamera(pickNdc, camera);
   const place = raycaster.ray.intersectPlane(waterPlane, new THREE.Vector3());
   if (place) water.userData.ripple(place.x, place.z);
+}
+// The pointer's place on the open water, or null: the words come up around it.
+const lampPlace = new THREE.Vector3();
+function pointerOnWater() {
+  if (!pointer.inside || dragging || focused !== null || shipHover !== null) return null;
+  pickNdc.set((pointer.x / window.innerWidth) * 2 - 1, -(pointer.y / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pickNdc, camera);
+  return raycaster.ray.intersectPlane(waterPlane, lampPlace);
+}
+// The preface comes up: a ring goes out from the ship, and in the lines the title
+// starts on open water, right of the bow.
+const TITLE_AT = { x: 0.4, y: 0.83 }; // shares of the window
+const TITLE_AT_TALL = { x: 0.25, y: 0.85 }; // on a tablet held upright
+const TITLE_AT_SMALL = { x: 0.6, y: 0.74 }; // on a phone
+function beginPreface() {
+  water.userData.ripple(START_TARGET.x, START_TARGET.z);
+  const room = (freeWidth ?? window.innerWidth) / window.innerHeight; // the space left of the tiles
+  const place = smallFrame ? TITLE_AT_SMALL : room < 0.7 ? TITLE_AT_TALL : TITLE_AT;
+  pickNdc.set(place.x * 2 - 1, 1 - place.y * 2);
+  raycaster.setFromCamera(pickNdc, camera);
+  const at = raycaster.ray.intersectPlane(waterPlane, new THREE.Vector3());
+  if (at) lines.begin(at.x + water.userData.sailed.value, at.z, CELL, camera, smallFrame || room < 1.25);
 }
 let pressAt = null;
 window.addEventListener('pointerdown', (event) => {
@@ -883,6 +930,7 @@ function onResize() {
   applyViewOffset();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  fitWords();
 }
 window.addEventListener('resize', onResize);
 applyViewOffset();
@@ -1097,6 +1145,23 @@ function updateRing() {
 }
 let focused = null;
 
+// The preface on the water. Its chunk is the water itself, so a hover on its name
+// lights all the words, and its laser starts at the ship's highest point.
+const PREFACE = -1;
+const PREFACE_TILT = THREE.MathUtils.degToRad(24);
+function shipTop() {
+  const { cargo } = ship.userData;
+  const { boxes, moduleGroup } = cargo.userData;
+  let best = -1;
+  for (let n = 0; n < moduleGroup.length; n++) {
+    if (best < 0 || boxes[n * 6 + 4] > boxes[best * 6 + 4]) best = n;
+  }
+  if (best < 0) return null;
+  cargo.updateWorldMatrix(true, false);
+  const at = (k) => (boxes[best * 6 + k] + boxes[best * 6 + k + 3]) / 2;
+  return cargo.localToWorld(new THREE.Vector3(at(0), boxes[best * 6 + 4], at(2)));
+}
+
 // The chunk's centre in plan, at its highest top, in the world. Null if the
 // chunk has no containers.
 function chunkTop(group) {
@@ -1199,7 +1264,7 @@ function focusGroup(group) {
     return;
   }
 
-  const start = chunkTop(group);
+  const start = group === PREFACE ? shipTop() : chunkTop(group);
   if (!start) return;
   focused = group;
   // The hover is over: the short line becomes the laser.
@@ -1214,7 +1279,7 @@ function focusGroup(group) {
   out.normalize();
   const back = new THREE.Vector3(0, 1, 0).cross(out);
   const theta = Math.atan2(back.x, back.z);
-  const tilt = FOCUS_TILT_MIN + groupShare(group, 2) * (FOCUS_TILT_MAX - FOCUS_TILT_MIN);
+  const tilt = group === PREFACE ? PREFACE_TILT : FOCUS_TILT_MIN + groupShare(group, 2) * (FOCUS_TILT_MAX - FOCUS_TILT_MIN);
   const view = focusView(start, theta, tilt);
   // The laser arrives long before the camera (see AIM_DEPTH).
   camera.updateMatrixWorld();
@@ -1423,6 +1488,7 @@ function warmUp(time, delta) {
 const MAX_STEP = 0.1; // seconds
 let lastTime = null;
 let paused = false; // see 'ship:pause'
+let welcomed = false; // the ring of light over the first words
 renderer.setAnimationLoop(() => {
   if (paused) return;
   const now = performance.now() / 1000;
@@ -1457,6 +1523,8 @@ renderer.setAnimationLoop(() => {
   water.userData.updateLight(delta, TUNE.ocean, Math.max(1, Math.round(TUNE.dither.dot * PIXEL_SCALE)));
   updateViewOffset(delta);
   updateExplode(delta);
+  // The preface is on the listing's water and on its own view only.
+  lines.update(delta, camera, (focused === null && !explodeOn) || focused === PREFACE, pointerOnWater());
   motes.update(time, delta, camera, TUNE.air, window.innerHeight, PIXEL_SCALE);
   // After the camera and its picture shift, because the laser aims at a place
   // on the screen.
@@ -1467,6 +1535,11 @@ renderer.setAnimationLoop(() => {
   sendTip();
   // The containers' build-up waits for the warm-up and for the page.
   const ready = warmUp(now, gap);
+  // The first words come up in a ring from the ship.
+  if (ready && warm.begun && lines.loaded && !welcomed) {
+    welcomed = true;
+    beginPreface();
+  }
   if (ready && warm.begun && fill.update(time)) {
     crawl ??= createCrawl(view, ship.userData.cargo);
     crawl.update(time);

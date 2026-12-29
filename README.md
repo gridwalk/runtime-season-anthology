@@ -101,6 +101,8 @@ All frontmatter fields are optional except `name`. Videos should be hosted on Vi
 
 The listing is generated automatically from all artist folders. Artists are sorted alphabetically by `name`. The build ignores the `order` and `featured_image` fields.
 
+The preface is the entry with `preface: true` in its front matter. It is number 00, before the artists. Its `work.md` shows on its page and also runs in the water around the ship. `text_title` is the title over that text.
+
 ---
 
 ## Running the build

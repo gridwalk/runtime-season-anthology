@@ -14,10 +14,10 @@
    are in main.css). At each count all columns end on the same row, and one
    empty row is below the title box. So the title box takes up the difference:
    it is 2, 3, or 4 rows high in 3 columns, 2 or 3 in 2 columns, and 3 in one.
-   The title rows are the box plus its empty row. With 35 entries: a box of 3,
-   2, or 3 rows, and columns of 13, 19, or 39 rows. The counts for each layout
+   The title rows are the box plus its empty row. With 36 entries: a box of 2,
+   3, or 3 rows, and columns of 13, 20, or 40 rows. The counts for each layout
    go to the stylesheet as --toc-lines-N and --toc-title-rows-N. #}
-{% set entries = artists | length %}
+{% set entries = listing | length %}
 {% set rows3 = ((entries + 3) / 3) | round(0, "ceil") %}
 {% set rows2 = ((entries + 3) / 2) | round(0, "ceil") %}
 {% set rows1 = entries + 4 %}
@@ -55,8 +55,8 @@
       </div>
       <p class="about-credit">Web design by <a href="https://donhanson.art" target="_blank" rel="noopener">Don Hanson</a></p>
     </article>
-    {% for artist in artists %}
-    <article class="artwork-info" data-slug="{{ artist.slug }}"{% if artist.video_url %} data-video="{{ artist.video_url }}"{% endif %}{% if not (selected and artist.slug == selected.slug) %} hidden{% endif %}>
+    {% for artist in listing %}
+    <article class="artwork-info" data-slug="{{ artist.slug }}"{% if artist.preface %} data-preface{% endif %}{% if artist.video_url %} data-video="{{ artist.video_url }}"{% endif %}{% if not (selected and artist.slug == selected.slug) %} hidden{% endif %}>
       {# The work title as the headline, then the artist name under it in the
          body face. #}
       {% if artist.work_title %}<h2 class="headline artwork-title">{{ artist.work_title }}</h2>{% endif %}
@@ -85,7 +85,7 @@
          only then. #}
       {% if artist.work %}
       <template class="artwork-work">
-        {% if artist.work.html %}<div class="artwork-text artist-body"><h2 class="headline">{{ artist.work_title }}</h2>{{ artist.work.html | safe }}</div>{% endif %}
+        {% if artist.work.html %}<div class="artwork-text artist-body{% if artist.preface %} is-preface{% endif %}"><h2 class="headline">{{ artist.text_title or artist.work_title }}</h2>{{ artist.work.html | safe }}</div>{% endif %}
         {% for image in artist.work.images %}
         {# The poster of a work on its own site is a link to that site. #}
         {% if artist.link.site %}<a class="artwork-page-link" href="{{ artist.link.href }}" target="_blank" rel="noopener">{% endif %}
@@ -127,5 +127,5 @@
 <script src="/static/js/ship-highlight.js"></script>
 <script src="/static/js/ship-thumb.js"></script>
 <script src="/static/js/page-nav.js"></script>
-
+<script src="/static/js/preface.js"></script>
 {% endblock %}

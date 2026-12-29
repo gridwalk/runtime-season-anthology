@@ -8,7 +8,7 @@ import {
   fract,
   fwidth,
   max,
-  min,
+  mix,
   mx_noise_float,
   oneMinus,
   positionLocal,
@@ -22,6 +22,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { sparseDots } from './dither.js';
+import { WORDS } from './outline.js';
 
 // The light on the water (see `light` below).
 const REACH = 80; // units from the ship where a wave starts and ends
@@ -50,6 +51,7 @@ export function createWater({
   lineColor = 0xffffff,
   lineWeight = 1.0,
   drift = 0,
+  text = null, // the text in the lines (see lines.js)
 }) {
   // Pre-rotated so local XZ matches world XZ and we can displace Y directly.
   // `segments` per side. The waves' shortest wave is about 27 units long, so
@@ -66,8 +68,8 @@ export function createWater({
   // on it slides astern. Because the grid is built from fract() it repeats
   // forever, so there is nothing to run out of however long it runs, and no
   // seam to hide.
-  const driftRate = uniform(drift);
-  const planX = positionLocal.x.add(time.mul(driftRate));
+  const sailed = uniform(0); // units since the start
+  const planX = positionLocal.x.add(sailed);
 
   // Three waves at different wavelengths and headings, so the surface never
   // resolves into an obvious repeating pattern. Fed the drifting X too, so the
@@ -84,15 +86,14 @@ export function createWater({
   // Dividing by fwidth gives distance-to-line in pixels rather than world
   // units, so the grid holds a constant weight into the distance instead of
   // aliasing into moire.
+  // x is the lines across x, and y is the lines across z.
   const gridMask = (spacing, weight) => {
     const c = vec2(planX, positionLocal.z).div(spacing);
     const d = abs(fract(c.sub(0.5)).sub(0.5)).div(fwidth(c));
-    return oneMinus(smoothstep(float(0), weight, min(d.x, d.y)));
+    return vec2(oneMinus(smoothstep(float(0), weight, d.x)), oneMinus(smoothstep(float(0), weight, d.y)));
   };
 
-  const material = new THREE.MeshBasicNodeMaterial();
-
-  material.positionNode = vec3(
+  const place = vec3(
     positionLocal.x,
     positionLocal.y.add(waveHeight(planX, positionLocal.z)),
     positionLocal.z,
@@ -134,7 +135,7 @@ export function createWater({
   };
   // Every pixel of a cell uses the cell's centre, so the cell lights as one.
   const plan = floor(vec2(planX, positionLocal.z).div(cell)).add(0.5).mul(cell);
-  const centre = vec2(plan.x.sub(time.mul(driftRate)), plan.y);
+  const centre = vec2(plan.x.sub(sailed), plan.y);
   const noise = mx_noise_float(plan.div(light.patch));
   // 0 ahead of a front, 1 just behind it, then down to 0 over `width`.
   const band = (behind, rise, width) =>
@@ -155,16 +156,49 @@ export function createWater({
   const density = max(clamp(glow, 0, 1).mul(light.level), float(1.01 / 64)).mul(lit).mul(step(float(0.001), light.level));
 
   const grid = gridMask(float(cell), weight);
-  material.colorNode = color(lineColor).mul(max(grid.mul(fade), sparseDots(density, light.dot)));
+  // The light of the rings alone, at any place in the world.
+  const ringAt = (point) => {
+    let sum = float(0);
+    for (const ripple of light.ripples) {
+      const left = oneMinus(ripple.z.div(RIPPLE_LIFE));
+      const behind = ripple.z.mul(RIPPLE_SPEED).sub(point.sub(ripple.xy).length());
+      sum = max(sum, band(behind, 1.5, float(RIPPLE_WIDTH * 2)).mul(left));
+    }
+    return clamp(sum.mul(1.4), 0, 1);
+  };
+  // The words end before the grid does: far away, they are only dust.
+  const reach = oneMinus(smoothstep(float(fadeNear * 0.55), float(fadeNear), distance));
+
+  const material = new THREE.MeshBasicNodeMaterial();
+  material.positionNode = place;
+  const words = text?.paint({
+    place: vec2(planX, positionLocal.z),
+    local: positionLocal.xz,
+    cell,
+    grid,
+    reach,
+    ringAt,
+    height: waveHeight(planX, positionLocal.z).div(amplitude),
+  });
+  const lines = (words ? words.lines : max(grid.x, grid.y)).mul(fade);
+  const strokes = color(lineColor).mul(max(lines, sparseDots(density, light.dot)));
+  material.colorNode = strokes;
+  if (words) {
+    // The small words go out as blue over WORDS, for their own colour later
+    // (see compose() in outline.js).
+    const under = strokes.mul(oneMinus(words.ink));
+    material.colorNode = vec3(under.r, under.g, mix(under.b, words.ink.add(WORDS), step(float(0.004), words.ink)));
+  }
 
   const water = new THREE.Mesh(geometry, material);
   water.userData.fadeShift = fadeShift;
-
+  water.userData.sailed = sailed;
   // Moves the light on by `delta` seconds. `tune` is TUNE.ocean in main.js,
   // and `dot` is the size of a dither dot in buffer pixels.
   let wait = 6; // seconds until the next wave
   let oldest = 0;
   water.userData.updateLight = (delta, tune, dot) => {
+    sailed.value += delta * drift;
     light.level.value = tune.light;
     light.dot.value = dot;
     light.width.value = tune.width;

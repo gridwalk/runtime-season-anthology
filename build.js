@@ -237,8 +237,8 @@ function loadArtists() {
 
 // ── Build steps ──────────────────────────────────────────────────────────────
 
-function buildArtistPages(artists) {
-  for (const artist of artists) {
+function buildArtistPages(listing, artists) {
+  for (const artist of listing) {
     const outDir = path.join(DIST_DIR, 'artists', artist.slug);
     ensureDir(outDir);
 
@@ -257,7 +257,7 @@ function buildArtistPages(artists) {
       description: describe(artist.body),
       artist,
     });
-    const html = env.render('toc.njk', { artists, selected: artist, meta });
+    const html = env.render('toc.njk', { listing, artists, selected: artist, meta });
     fs.writeFileSync(path.join(outDir, 'index.html'), html);
     console.log(`  Built: artists/${artist.slug}/index.html`);
   }
@@ -268,9 +268,9 @@ function buildArtistPages(artists) {
 
    /toc/ was the listing's old home, so it stays as a redirect rather than a
    404 — links and bookmarks to it still land on the homepage. */
-function buildTOC(artists) {
+function buildTOC(listing, artists) {
   const meta = pageMeta({ pathname: '/', title: 'Runtime Season', description: SITE_DESCRIPTION });
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), env.render('toc.njk', { artists, meta }));
+  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), env.render('toc.njk', { listing, artists, meta }));
   console.log('  Built: index.html');
 
   // Static-host redirect: no server to send a 301, so refresh + replace.
@@ -296,13 +296,13 @@ function buildTOC(artists) {
   console.log('  Built: toc/index.html (redirect to /)');
 }
 
-function buildAbout(artists) {
+function buildAbout(listing, artists) {
   const outPath = path.join(DIST_DIR, 'about', 'index.html');
   ensureDir(path.dirname(outPath));
   // The about URL serves the homepage with the about text open, the same as
   // the artist URLs (see openAbout in page-nav.js).
   const meta = pageMeta({ pathname: '/about/', title: 'About', description: SITE_DESCRIPTION });
-  fs.writeFileSync(outPath, env.render('toc.njk', { artists, about: true, meta }));
+  fs.writeFileSync(outPath, env.render('toc.njk', { listing, artists, about: true, meta }));
   console.log('  Built: about/index.html');
 }
 
@@ -346,12 +346,18 @@ function build() {
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   ensureDir(DIST_DIR);
 
-  const artists = loadArtists();
+  // The preface (`preface: true`) is number 00 of the listing, before the
+  // artists. An entry's group on the ship is its number less one, so the
+  // preface has no chunk there: its group is the water (see ship/src/lines.js).
+  const loaded = loadArtists();
+  const artists = loaded.filter((artist) => !artist.preface);
+  artists.forEach((artist, n) => { artist.number = n + 1; });
+  const listing = loaded.filter((artist) => artist.preface).concat(artists);
   console.log(`  Found ${artists.length} artist(s)`);
 
-  buildArtistPages(artists);
-  buildTOC(artists);
-  buildAbout(artists);
+  buildArtistPages(listing, artists);
+  buildTOC(listing, artists);
+  buildAbout(listing, artists);
   copyStatic();
   copyEmbeds();
 

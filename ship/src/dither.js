@@ -42,6 +42,17 @@ export function sparseDots(density, dot) {
   return floor(density.add(threshold)).min(1);
 }
 
+/**
+ * Puts one flat colour on the dithered frame. `share` (0 to 1) is the share of
+ * the pixels that get it, in the same dot pattern: 1 is solid, and less than 1
+ * is dots. `ink` is a display value, so the colour is exact.
+ */
+export function stamp(frame, share, ink, params) {
+  const cell = screenCoordinate.xy.div(max(params.dot, float(1)));
+  const threshold = bayer2(cell.mul(0.5)).mul(0.25).add(bayer2(cell));
+  return vec4(mix(frame.rgb, ink, floor(share.add(threshold)).min(1)), frame.a);
+}
+
 export function dither(frame, params, skip = null) {
   return Fn(() => {
     const cell = screenCoordinate.xy.div(max(params.dot, float(1)));

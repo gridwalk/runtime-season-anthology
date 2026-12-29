@@ -1057,3 +1057,14 @@ a:hover,
     padding: 1rem var(--close);
   }
 }
+
+/* The quote at the start of the preface. Its last line says where it is from. */
+.is-preface blockquote {
+  margin-bottom: var(--line);
+  padding-left: var(--line);
+  border-left: 1px solid var(--sea-green);
+}
+
+.is-preface blockquote p:last-child {
+  color: var(--sea-green);
+}
