@@ -485,7 +485,8 @@ code, pre, kbd, samp {
   border: 0.5px solid var(--white);
 }
 
-.artwork-media iframe {
+.artwork-media iframe,
+.artwork-media video {
   display: block;
   width: 100%;
   height: 100%;

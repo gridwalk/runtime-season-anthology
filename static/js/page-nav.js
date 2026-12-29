@@ -466,6 +466,8 @@
   // Pauses the video through the player's own messages, so no player script has
   // to load.
   function pauseVideo() {
+    var file = media && media.querySelector('video');
+    if (file) file.pause();
     var player = media && media.querySelector('iframe');
     if (!player) return;
     var origin = new URL(player.src).origin;
@@ -477,7 +479,17 @@
   }
 
   function videoFrame(src) {
-    var element = document.createElement('iframe');
+    var element;
+    // A video file plays in the browser's own player.
+    if (/\.mp4$/.test(new URL(src).pathname)) {
+      element = document.createElement('video');
+      element.src = src;
+      element.controls = true;
+      element.playsInline = true;
+      element.preload = 'metadata';
+      return element;
+    }
+    element = document.createElement('iframe');
     element.src = quietPlayer(src);
     element.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     element.allowFullscreen = true;
@@ -501,7 +513,7 @@
     var link = article.querySelector('.work-link');
     if (link) link.href = button.dataset.href;
     // Before the media is in, showMedia takes the new video by itself.
-    var old = media.querySelector('iframe');
+    var old = media.querySelector('iframe, video');
     if (old) old.replaceWith(videoFrame(button.dataset.video));
   });
 
