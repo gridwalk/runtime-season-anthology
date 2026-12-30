@@ -97,7 +97,7 @@ Bio and artist statement in markdown here...
 3. Put the poster in `images/poster.jpg`. Then run `node scripts/make-thumbs.js` to make its small copies (macOS only).
 4. Run the build (see below)
 
-All frontmatter fields are optional except `name`. Videos should be hosted on Vimeo or YouTube — use the embed URL, not the regular watch URL. For more than one video, add an `additional_video_urls` list, and name all of them with `video_labels`. `work_url` is the link to the original work. Do not put a website in `video_url`: a work on its own site shows its poster and the link. A work that is not a video has no `video_url`. Put its text in `work.md`, or its pages in `images/page-01.jpg`, `images/page-02.jpg`, and so on. It then scrolls with the page. Images (stills, portraits) live in the repo.
+All frontmatter fields are optional except `name`. Videos should be hosted on Vimeo or YouTube — use the embed URL, not the regular watch URL. `video_url` can also be the address of a video file (`.mp4`), which plays in the page. Use a file on a host that you control: if the file moves, the video stops. For more than one video, add an `additional_video_urls` list, and name all of them with `video_labels`. `work_url` is the link to the original work. Do not put a website in `video_url`: a work on its own site shows its poster and the link. A work that is not a video has no `video_url`. Put its text in `work.md`, or its pages in `images/page-01.jpg`, `images/page-02.jpg`, and so on. It then scrolls with the page. Images (stills, portraits) live in the repo.
 
 The listing is generated automatically from all artist folders. Artists are sorted alphabetically by `name`. The build ignores the `order` and `featured_image` fields.
 
