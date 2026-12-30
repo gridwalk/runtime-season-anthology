@@ -159,7 +159,7 @@ A push to `main` does not change the live site. After a change, build the site a
 
 4. Upload the contents of `dist/` to the web root of runtimeseason.com. Replace all old files.
 
-The finished `dist/` folder is about 46 MB, with about 200 files.
+The finished `dist/` folder is about 48 MB, with about 200 files.
 
 ### Server requirements
 
