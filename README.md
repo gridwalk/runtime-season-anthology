@@ -170,7 +170,7 @@ The finished `dist/` folder is about 48 MB, with about 200 files.
 
 ### Staging site on GitHub Pages
 
-The staging site is https://delta-ark-anthology.futurefocus.studio/. Use it to check a change before the upload to the live server. Each push to `main` runs the workflow `.github/workflows/deploy.yml`, which builds the site and publishes it there (about 30 to 60 seconds).
+The staging site is https://runtimeseason.futurefocus.studio/. Use it to check a change before the upload to the live server. Each push to `main` runs the workflow `.github/workflows/deploy.yml`, which builds the site and publishes it there (about 30 to 60 seconds).
 
 The staging build sets `STAGING=1`. Then each page gets a `noindex` tag and `robots.txt` refuses all paths, so search engines do not list the staging copy. Its link preview tags keep the live address. Do not set `STAGING` for the build that goes to the live server.
 
