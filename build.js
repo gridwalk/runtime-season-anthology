@@ -13,6 +13,11 @@ const DIST_DIR = path.join(__dirname, 'dist');
 // Configure nunjucks to load from templates directory
 const env = nunjucks.configure(TEMPLATES_DIR, { autoescape: true });
 
+/* STAGING=1 builds the staging copy on GitHub Pages. Search engines must not
+   list it, so each page gets a noindex tag and robots.txt refuses all paths. */
+const STAGING = process.env.STAGING === '1';
+env.addGlobal('staging', STAGING);
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function ensureDir(dir) {
@@ -359,6 +364,10 @@ function build() {
   buildAbout(listing, artists);
   copyStatic();
   copyEmbeds();
+  if (STAGING) {
+    fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+    console.log('  Staging: noindex tags and robots.txt');
+  }
 
   console.log('\nDone.\n');
 }
