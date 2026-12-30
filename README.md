@@ -58,7 +58,7 @@ runtime-season-anthology/
 
 `build.js` writes the Open Graph tags of each page (`templates/_meta.njk`). An artwork page uses a small copy of its poster (`poster-share.jpg`, about 300 KB at most) and the start of its text. `node scripts/make-thumbs.js` makes that copy. All other pages, and artworks with no poster, use `static/images/og.jpg` (2400 × 1260).
 
-Link previews need full addresses. No domain is in the code: the build reads it from the `SITE_URL` environment variable. Set `SITE_URL` for each build that goes to the server (see "Building for the server"). A build without `SITE_URL` has relative paths in its tags, so link previews do not work.
+Link previews need full addresses. Each build writes tags with the live address, `https://runtimeseason.com`. This address is in `build.js`. To build for a different host, set the `SITE_URL` environment variable, for example `SITE_URL=https://test.example.org npm run build`.
 
 ### Pages
 
@@ -149,10 +149,10 @@ The site is hosted on a plain web server at https://runtimeseason.com/. The serv
    npm ci
    ```
 
-3. Build the site with the address of the live site. The build first deletes the old `dist/` folder.
+3. Build the site. The build first deletes the old `dist/` folder.
 
    ```bash
-   SITE_URL=https://runtimeseason.com npm run build
+   npm run build
    ```
 
 4. Upload the contents of `dist/` to the web root of runtimeseason.com. Replace all old files.

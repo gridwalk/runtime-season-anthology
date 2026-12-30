@@ -117,12 +117,11 @@ function loadLink(data) {
 // ── Link previews (Open Graph) ───────────────────────────────────────────────
 
 /* The address of the site, for the tags that a link preview reads. Those
-   services need full addresses, so a relative path does not work there. Set
-   SITE_URL for a build that goes to the server (see the README). A local build
-   has none, and its tags keep the relative paths. */
-const SITE_URL = process.env.SITE_URL || '';
+   services need full addresses, so a relative path does not work there. Every
+   build uses the live address. To build for a different host, set SITE_URL. */
+const SITE_URL = process.env.SITE_URL || 'https://runtimeseason.com';
 
-const siteUrl = (pathname) => (SITE_URL ? new URL(pathname, SITE_URL).href : pathname);
+const siteUrl = (pathname) => new URL(pathname, SITE_URL).href;
 
 const SITE_DESCRIPTION =
   'An anthology centered on simulation art, made in response to the deregulation of climate, the acceleration of artificial intelligence, and the drift toward neo-feudalism.';
