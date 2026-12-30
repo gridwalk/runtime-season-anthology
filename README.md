@@ -135,7 +135,9 @@ The ship is a separate Vite build in `ship/`. Run `npm run build:ship` after a c
 
 ## Building for the server
 
-The site is hosted on a plain web server at https://runtimeseason.com/. The server only needs to serve static files. These are the steps to make the files for the upload:
+The site is hosted on a plain web server at https://runtimeseason.com/. This is the only copy of the site. The server only needs to serve static files.
+
+A push to `main` does not change the live site. After a change, build the site and upload it again. These are the steps to make the files for the upload:
 
 1. Get the newest `main` branch:
 
@@ -165,10 +167,6 @@ The finished `dist/` folder is about 46 MB, with about 200 files.
 - Serve `index.html` for a folder address. For example, `/about/` must serve `/about/index.html`.
 - Send the correct content type for `.js` files (`text/javascript`). The ship loads its code as JavaScript modules, and browsers refuse modules with a wrong type.
 - Use HTTPS.
-
-### Preview on GitHub Pages
-
-Until runtimeseason.com is live, a preview stays on GitHub Pages at https://delta-ark-anthology.futurefocus.studio/ for the stakeholders. Each push to `main` runs the workflow `.github/workflows/deploy.yml`, which builds the site and publishes it there. When the server is live, delete that workflow and turn off GitHub Pages in **Settings → Pages**.
 
 ### Check a build before the upload
 
